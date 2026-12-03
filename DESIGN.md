@@ -105,3 +105,5 @@ Use **1 neutral scale (Cool Zinc)**, **1 primary accent (Deep Cobalt)**, and sem
 - **Generated CRM Overview Dashboard Screen:** `projects/17521671229474955745/screens/84cf40e58107492cb0b649e42d0673fe`
 - **Generated Import Leads Modal Screen:** `projects/17521671229474955745/screens/cd370eaa03b84dd392deb7e6557c1d4b`
 - **Generated Superadmin SOP Management Screen:** `projects/17521671229474955745/screens/0384b6981a0a457ba8fb8c591e99f3c1`
+- **Generated CRM Settings — Lead Forms Screen:** `projects/17521671229474955745/screens/731b373855a8405a9e4e03b5a11e759b`
+- **Generated Public Hosted Lead Form Screen:** `projects/17521671229474955745/screens/a544e25f500d43e7a716671764665122`

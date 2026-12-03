@@ -3,8 +3,7 @@
 namespace App\Modules\Crm\Pipelines\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Crm\CustomFields\Data\CustomFieldDefinitionData;
-use App\Modules\Crm\CustomFields\Models\CustomFieldDefinition;
+use App\Modules\Crm\LeadForms\Actions\LoadCrmSettingsPropsAction;
 use App\Modules\Crm\Pipelines\Actions\DeletePipelineStageAction;
 use App\Modules\Crm\Pipelines\Actions\UpsertPipelineAction;
 use App\Modules\Crm\Pipelines\Actions\UpsertPipelineStageAction;
@@ -22,34 +21,18 @@ use Inertia\Response;
 
 class PipelineController extends Controller
 {
-    public function index(Request $request): Response
-    {
+    public function index(
+        Request $request,
+        LoadCrmSettingsPropsAction $loadSettingsProps,
+    ): Response {
         Gate::forUser($request->user())->authorize('viewAny', Pipeline::class);
 
-        $pipelines = Pipeline::query()
-            ->with('stages.requiredCustomFields')
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get()
-            ->map(static fn (Pipeline $pipeline): PipelineData => PipelineData::fromModel($pipeline))
-            ->values()
-            ->all();
+        $requestedTab = (string) $request->query('tab', 'pipelines');
 
-        $customFieldDefinitions = CustomFieldDefinition::query()
-            ->orderBy('entity_type')
-            ->orderBy('sort_order')
-            ->orderBy('label')
-            ->get()
-            ->map(static fn (CustomFieldDefinition $def): CustomFieldDefinitionData => CustomFieldDefinitionData::fromModel($def))
-            ->values()
-            ->all();
-
-        return Inertia::render('crm/pages/PipelineSettingsPage', [
-            'pipelines' => $pipelines,
-            'customFieldDefinitions' => $customFieldDefinitions,
-            'allowedCoreFields' => UpsertPipelineStageData::ALLOWED_REQUIRED_CORE_FIELDS,
-            'canManage' => Gate::forUser($request->user())->allows('create', Pipeline::class),
-        ]);
+        return Inertia::render(
+            'crm/pages/PipelineSettingsPage',
+            $loadSettingsProps->execute($request->user(), $requestedTab),
+        );
     }
 
     public function store(

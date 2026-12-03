@@ -53,7 +53,8 @@ const drawerId = `crm-nav-drawer-${useId()}`;
 const canManageCrmSettings = computed(
     () =>
         authStore.hasPermission('pipelines.manage') ||
-        authStore.hasPermission('custom_fields.manage'),
+        authStore.hasPermission('custom_fields.manage') ||
+        authStore.hasPermission('lead_forms.manage'),
 );
 
 const visibleNavGroups = computed<NavGroup[]>(() => {
@@ -116,7 +117,7 @@ const visibleNavGroups = computed<NavGroup[]>(() => {
                       label: 'CRM Settings',
                       href: '/app/crm/settings/pipelines',
                       icon: SlidersHorizontal,
-                      keywords: 'pipelines stages gates custom fields settings crm',
+                      keywords: 'pipelines stages gates custom fields lead forms typeform webhook intake settings crm',
                   },
               ]
             : []),

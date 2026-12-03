@@ -526,4 +526,46 @@ export const crmApi = {
             httpClient.delete(`/api/internal/crm/custom-fields/${definitionId}`),
         );
     },
+
+    // Lead Intake Forms
+    listLeadForms() {
+        return requestData<{ data: App.Modules.Crm.LeadForms.Data.LeadFormData[] }>(() =>
+            httpClient.get('/api/internal/crm/lead-forms'),
+        );
+    },
+    createLeadForm(payload: App.Modules.Crm.LeadForms.Data.UpsertLeadFormData) {
+        return requestData<App.Modules.Crm.LeadForms.Data.LeadFormData>(() =>
+            httpClient.post('/api/internal/crm/lead-forms', payload),
+        );
+    },
+    updateLeadForm(
+        leadFormId: string,
+        payload: UndefinedAsOptional<App.Modules.Crm.LeadForms.Data.UpsertLeadFormData>,
+    ) {
+        return requestData<App.Modules.Crm.LeadForms.Data.LeadFormData>(() =>
+            httpClient.patch(`/api/internal/crm/lead-forms/${leadFormId}`, payload),
+        );
+    },
+    deleteLeadForm(leadFormId: string) {
+        return requestData<{ deleted: boolean }>(() =>
+            httpClient.delete(`/api/internal/crm/lead-forms/${leadFormId}`),
+        );
+    },
+    rotateLeadFormSecret(leadFormId: string) {
+        return requestData<App.Modules.Crm.LeadForms.Data.LeadFormData>(() =>
+            httpClient.post(`/api/internal/crm/lead-forms/${leadFormId}/rotate-secret`),
+        );
+    },
+    fetchLeadFormSubmissions(leadFormId: string, limit: number = 25) {
+        return requestData<{ data: App.Modules.Crm.LeadForms.Data.LeadFormSubmissionData[] }>(() =>
+            httpClient.get(`/api/internal/crm/lead-forms/${leadFormId}/submissions`, {
+                params: { limit },
+            }),
+        );
+    },
+    submitPublicLeadForm(slug: string, payload: Record<string, unknown>) {
+        return requestData<{ ok: boolean; message: string }>(() =>
+            httpClient.post(`/forms/${slug}`, payload),
+        );
+    },
 };

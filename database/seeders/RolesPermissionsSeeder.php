@@ -68,6 +68,7 @@ class RolesPermissionsSeeder extends Seeder
                 PermissionEnum::DealsOverrideGates,
                 PermissionEnum::PipelinesView,
                 PermissionEnum::CustomFieldsView,
+                PermissionEnum::LeadFormsView,
             ],
 
             RoleEnum::OperationsManager->value => [
@@ -77,6 +78,7 @@ class RolesPermissionsSeeder extends Seeder
                 PermissionEnum::DealsView,
                 PermissionEnum::PipelinesView,
                 PermissionEnum::CustomFieldsView,
+                PermissionEnum::LeadFormsView,
             ],
 
             RoleEnum::Sales->value => [
@@ -100,6 +102,7 @@ class RolesPermissionsSeeder extends Seeder
                 PermissionEnum::DealsMoveStage,
                 PermissionEnum::PipelinesView,
                 PermissionEnum::CustomFieldsView,
+                PermissionEnum::LeadFormsView,
             ],
 
             RoleEnum::AccountManager->value => [
@@ -118,6 +121,7 @@ class RolesPermissionsSeeder extends Seeder
                 PermissionEnum::DealsMoveStage,
                 PermissionEnum::PipelinesView,
                 PermissionEnum::CustomFieldsView,
+                PermissionEnum::LeadFormsView,
             ],
 
             RoleEnum::ProjectManager->value => [
@@ -127,6 +131,7 @@ class RolesPermissionsSeeder extends Seeder
                 PermissionEnum::DealsView,
                 PermissionEnum::PipelinesView,
                 PermissionEnum::CustomFieldsView,
+                PermissionEnum::LeadFormsView,
             ],
 
             RoleEnum::Support->value => [
@@ -136,6 +141,7 @@ class RolesPermissionsSeeder extends Seeder
                 PermissionEnum::DealsView,
                 PermissionEnum::PipelinesView,
                 PermissionEnum::CustomFieldsView,
+                PermissionEnum::LeadFormsView,
             ],
 
             RoleEnum::It->value => [
@@ -144,6 +150,7 @@ class RolesPermissionsSeeder extends Seeder
                 PermissionEnum::ContactsView,
                 PermissionEnum::PipelinesView,
                 PermissionEnum::CustomFieldsView,
+                PermissionEnum::LeadFormsView,
                 PermissionEnum::AdminSystemHealth,
             ],
         ];

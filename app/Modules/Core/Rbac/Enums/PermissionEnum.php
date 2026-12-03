@@ -36,6 +36,9 @@ enum PermissionEnum: string
     case CustomFieldsView = 'custom_fields.view';
     case CustomFieldsManage = 'custom_fields.manage';
 
+    case LeadFormsView = 'lead_forms.view';
+    case LeadFormsManage = 'lead_forms.manage';
+
     case AdminUsers = 'admin.users';
     case AdminSystemHealth = 'admin.system_health';
 }

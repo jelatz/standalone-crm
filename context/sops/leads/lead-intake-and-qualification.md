@@ -41,6 +41,7 @@ Optional helpful fields: `job_title`, `estimated_value_cents` (integer cents), `
 | **A. Public Web Research** | ICP prompt + public company/leadership pages | `outbound` | Extract verified business title, company name, domain/website, and public work email/phone; never bypass logins, paywalls, or anti-bot/CAPTCHA gates. |
 | **B. CSV / Raw List Cleanup** | Exported spreadsheet, event attendee list, or notes | Map column or use `event` / `partner` / `outbound` / `other` | Split full names into `first_name` / `last_name`, lowercase emails, normalize currency to `estimated_value_cents`, and drop junk/blank rows. |
 | **C. External Lead API** | Apollo, Clay, HubSpot, or configured MCP/REST API | `outbound` / `partner` / `inbound_web` | Use only user-configured credentials/connectors; normalize API payload fields into `UpsertLeadData` JSON schema. |
+| **D. Automated Inbound Forms & Typeform Webhooks** | Hosted public form (`/forms/{slug}`), headless JSON API (`/api/public/lead-forms/{slug}/submit`), or Typeform webhook (`/api/webhooks/lead-forms/{slug}/typeform`) | `inbound_web` *(or configured `default_source`)* | Configured in CRM Settings (`Lead Forms` tab). Assigns a single active Manager owner, verifies Typeform `Typeform-Signature` HMAC-SHA256, logs a structured Note on existing matching Leads/Contacts instead of duplicating, and inserts new prospects strictly with `status = new`. |
 
 ---
 

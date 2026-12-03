@@ -19,6 +19,9 @@ use App\Modules\Crm\CustomFields\Models\CustomFieldDefinition;
 use App\Modules\Crm\CustomFields\Policies\CustomFieldDefinitionPolicy;
 use App\Modules\Crm\Deals\Models\Deal;
 use App\Modules\Crm\Deals\Policies\DealPolicy;
+use App\Modules\Crm\LeadForms\Models\LeadForm;
+use App\Modules\Crm\LeadForms\Models\LeadFormSubmission;
+use App\Modules\Crm\LeadForms\Policies\LeadFormPolicy;
 use App\Modules\Crm\Leads\Console\ImportLeadsCommand;
 use App\Modules\Crm\Leads\Models\Lead;
 use App\Modules\Crm\Leads\Policies\LeadPolicy;
@@ -30,6 +33,8 @@ use App\Modules\Crm\Pipelines\Policies\PipelinePolicy;
 use App\Modules\Crm\Timeline\Models\Activity;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -46,6 +51,8 @@ class ModularDomainServiceProvider extends ServiceProvider
         $this->registerMorphMap();
         $this->registerModulePolicies();
         $this->registerModuleRoutes();
+
+        HandleCors::skipWhen(static fn (Request $request): bool => $request->is('api/public/lead-forms/*'));
 
         if ($this->app->runningInConsole() && class_exists(ImportLeadsCommand::class)) {
             $this->commands([
@@ -75,6 +82,12 @@ class ModularDomainServiceProvider extends ServiceProvider
         }
         if (class_exists(Lead::class)) {
             $morphMap['lead'] = Lead::class;
+        }
+        if (class_exists(LeadForm::class)) {
+            $morphMap['lead_form'] = LeadForm::class;
+        }
+        if (class_exists(LeadFormSubmission::class)) {
+            $morphMap['lead_form_submission'] = LeadFormSubmission::class;
         }
         if (class_exists(Company::class)) {
             $morphMap['company'] = Company::class;
@@ -112,6 +125,7 @@ class ModularDomainServiceProvider extends ServiceProvider
             Attachment::class => AttachmentPolicy::class,
             User::class => UserPolicy::class,
             Lead::class => LeadPolicy::class,
+            LeadForm::class => LeadFormPolicy::class,
             Company::class => CompanyPolicy::class,
             Contact::class => ContactPolicy::class,
             Deal::class => DealPolicy::class,
@@ -149,6 +163,10 @@ class ModularDomainServiceProvider extends ServiceProvider
 
         foreach (glob(app_path('Modules/*/*/routes.php')) ?: [] as $routeFile) {
             Route::middleware('web')->group(fn () => $this->loadRoutesFrom($routeFile));
+        }
+
+        foreach (glob(app_path('Modules/*/*/api_routes.php')) ?: [] as $apiRouteFile) {
+            $this->loadRoutesFrom($apiRouteFile);
         }
     }
 }

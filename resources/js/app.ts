@@ -26,6 +26,7 @@ createInertiaApp({
         if (
             page.default.layout === undefined &&
             name !== 'core/pages/LoginPage' &&
+            name !== 'crm/pages/PublicLeadFormPage' &&
             (name.startsWith('core/pages/') || name.includes('/pages/'))
         ) {
             page.default.layout = CrmShellLayout;

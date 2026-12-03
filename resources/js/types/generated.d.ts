@@ -73,7 +73,7 @@ role_label: App.Modules.Core.Rbac.Enums.CollaboratorRoleLabel,
 namespace Enums {
 export type CollaboratorAccessLevel = 'viewer' | 'editor' | 'manager';
 export type CollaboratorRoleLabel = 'account_manager' | 'project_manager' | 'sales_overlay' | 'support_lead' | 'it_lead' | 'observer';
-export type PermissionEnum = 'leads.view' | 'leads.create' | 'leads.update' | 'leads.delete' | 'leads.convert' | 'companies.view' | 'companies.create' | 'companies.update' | 'companies.delete' | 'contacts.view' | 'contacts.create' | 'contacts.update' | 'contacts.delete' | 'deals.view' | 'deals.create' | 'deals.update' | 'deals.delete' | 'deals.move_stage' | 'deals.override_gates' | 'pipelines.view' | 'pipelines.manage' | 'custom_fields.view' | 'custom_fields.manage' | 'admin.users' | 'admin.system_health';
+export type PermissionEnum = 'leads.view' | 'leads.create' | 'leads.update' | 'leads.delete' | 'leads.convert' | 'companies.view' | 'companies.create' | 'companies.update' | 'companies.delete' | 'contacts.view' | 'contacts.create' | 'contacts.update' | 'contacts.delete' | 'deals.view' | 'deals.create' | 'deals.update' | 'deals.delete' | 'deals.move_stage' | 'deals.override_gates' | 'pipelines.view' | 'pipelines.manage' | 'custom_fields.view' | 'custom_fields.manage' | 'lead_forms.view' | 'lead_forms.manage' | 'admin.users' | 'admin.system_health';
 export type RoleEnum = 'superadmin' | 'admin' | 'director' | 'operations_manager' | 'sales' | 'account_manager' | 'project_manager' | 'support' | 'it';
 }
 }
@@ -467,6 +467,91 @@ override_gates: boolean,
 }
 namespace Enums {
 export type DealStakeholderRoleEnum = 'decision_maker' | 'champion' | 'billing' | 'technical_buyer' | 'influencer';
+}
+}
+namespace LeadForms {
+namespace Data {
+export type LeadFormData = {
+id: string,
+name: string,
+slug: string,
+description: string | null,
+provider: App.Modules.Crm.LeadForms.Enums.LeadFormProviderEnum,
+is_active: boolean,
+default_owner_id: string,
+default_owner_name: string | null,
+default_owner_email: string | null,
+default_source: App.Modules.Crm.Leads.Enums.LeadSourceEnum,
+success_message: string,
+allowed_origins: string[],
+field_schema: App.Modules.Crm.LeadForms.Data.LeadFormFieldData[],
+typeform_field_mapping: Record<string, string>,
+has_webhook_secret: boolean,
+webhook_secret_preview: string | null,
+hosted_url: string,
+public_api_url: string,
+typeform_webhook_url: string,
+submission_count: number,
+last_submitted_at: string | null,
+created_at: string,
+updated_at: string,
+revealed_webhook_secret: string | null,
+};
+export type LeadFormFieldData = {
+key: string,
+label: string,
+type: string,
+required: boolean,
+placeholder: string | null,
+options: string[] | null,
+};
+export type LeadFormOwnerOptionData = {
+id: string,
+name: string,
+email: string,
+job_title: string | null,
+roles: string[],
+};
+export type LeadFormSubmissionData = {
+id: string,
+lead_form_id: string,
+channel: App.Modules.Crm.LeadForms.Enums.LeadFormChannelEnum,
+external_event_id: string | null,
+status: App.Modules.Crm.LeadForms.Enums.LeadFormSubmissionStatusEnum,
+matched_entity_type: string | null,
+matched_entity_id: string | null,
+created_lead_id: string | null,
+created_note_id: string | null,
+submitted_email: string | null,
+submitted_name: string | null,
+error_message: string | null,
+created_at: string,
+};
+export type PublicLeadFormData = {
+slug: string,
+name: string,
+description: string | null,
+success_message: string,
+field_schema: App.Modules.Crm.LeadForms.Data.LeadFormFieldData[],
+};
+export type UpsertLeadFormData = {
+name: undefined | string,
+slug: undefined | string | null,
+description: undefined | string | null,
+provider: App.Modules.Crm.LeadForms.Enums.LeadFormProviderEnum | undefined,
+is_active: undefined | boolean,
+default_owner_id: undefined | string,
+default_source: App.Modules.Crm.Leads.Enums.LeadSourceEnum | undefined,
+success_message: undefined | string | null,
+allowed_origins: string[] | undefined,
+field_schema: Record<string, any>[] | undefined,
+typeform_field_mapping: Record<string, string> | undefined,
+};
+}
+namespace Enums {
+export type LeadFormChannelEnum = 'hosted_form' | 'public_api' | 'typeform_webhook';
+export type LeadFormProviderEnum = 'custom_form' | 'typeform' | 'both';
+export type LeadFormSubmissionStatusEnum = 'created_lead' | 'logged_duplicate_note' | 'ignored_duplicate_event' | 'failed';
 }
 }
 namespace Leads {

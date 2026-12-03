@@ -12,15 +12,30 @@ import Badge, { type BadgeVariant } from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import Dialog from '@/components/ui/Dialog.vue';
 import Input from '@/components/ui/Input.vue';
+import LeadFormsSettingsPanel from '@/modules/crm/components/LeadFormsSettingsPanel.vue';
 import { crmApi, extractFirstFieldErrors, ValidationRequestError } from '@/modules/crm/api/crmApi';
 import { formatEnumLabel, getCoreFieldLabel } from '@/modules/crm/utils/formatters';
 
-const props = defineProps<{
-    pipelines: App.Modules.Crm.Pipelines.Data.PipelineData[];
-    customFieldDefinitions: App.Modules.Crm.CustomFields.Data.CustomFieldDefinitionData[];
-    allowedCoreFields: string[];
-    canManage: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        pipelines: App.Modules.Crm.Pipelines.Data.PipelineData[];
+        customFieldDefinitions: App.Modules.Crm.CustomFields.Data.CustomFieldDefinitionData[];
+        allowedCoreFields: string[];
+        canManage: boolean;
+        leadForms?: App.Modules.Crm.LeadForms.Data.LeadFormData[];
+        eligibleLeadFormOwners?: App.Modules.Crm.LeadForms.Data.LeadFormOwnerOptionData[];
+        canViewLeadForms?: boolean;
+        canManageLeadForms?: boolean;
+        initialTab?: 'pipelines' | 'custom_fields' | 'lead_forms';
+    }>(),
+    {
+        leadForms: () => [],
+        eligibleLeadFormOwners: () => [],
+        canViewLeadForms: false,
+        canManageLeadForms: false,
+        initialTab: 'pipelines',
+    },
+);
 
 const instanceId = useId();
 const localPipelines = ref<App.Modules.Crm.Pipelines.Data.PipelineData[]>(
@@ -29,8 +44,18 @@ const localPipelines = ref<App.Modules.Crm.Pipelines.Data.PipelineData[]>(
 const localFields = ref<App.Modules.Crm.CustomFields.Data.CustomFieldDefinitionData[]>([
     ...props.customFieldDefinitions,
 ]);
+const localLeadForms = ref<App.Modules.Crm.LeadForms.Data.LeadFormData[]>([
+    ...props.leadForms,
+]);
 
-const activeTab = ref<'pipelines' | 'custom_fields'>('pipelines');
+const showLeadFormsTab = computed(() => props.canViewLeadForms || props.canManageLeadForms);
+const activeTab = ref<'pipelines' | 'custom_fields' | 'lead_forms'>(
+    props.initialTab === 'lead_forms' && showLeadFormsTab.value
+        ? 'lead_forms'
+        : props.initialTab === 'custom_fields'
+          ? 'custom_fields'
+          : 'pipelines',
+);
 const selectedPipelineId = ref<string>(localPipelines.value[0]?.id ?? '');
 const globalError = ref<string>('');
 
@@ -487,6 +512,21 @@ async function handleDeleteCustomField(fieldId: string): Promise<void> {
                 >
                     Custom Fields ({{ localFields.length }})
                 </button>
+                <button
+                    v-if="showLeadFormsTab"
+                    type="button"
+                    role="tab"
+                    :aria-selected="activeTab === 'lead_forms' ? 'true' : 'false'"
+                    :class="[
+                        'h-7 rounded-[4px] px-3 text-[12px] font-medium transition-colors duration-150 cursor-pointer',
+                        activeTab === 'lead_forms'
+                            ? 'bg-surface text-primary border border-default'
+                            : 'text-secondary hover:text-primary',
+                    ]"
+                    @click="activeTab = 'lead_forms'"
+                >
+                    Lead Forms ({{ localLeadForms.length }})
+                </button>
             </div>
         </div>
 
@@ -667,7 +707,7 @@ async function handleDeleteCustomField(fieldId: string): Promise<void> {
 
         <!-- Custom Field Definitions Tab -->
         <section
-            v-else
+            v-else-if="activeTab === 'custom_fields'"
             class="overflow-hidden rounded-[8px] border border-default bg-surface"
         >
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-subtle px-4 py-2.5">
@@ -767,6 +807,16 @@ async function handleDeleteCustomField(fieldId: string): Promise<void> {
                 </table>
             </div>
         </section>
+
+        <!-- Lead Forms Tab -->
+        <LeadFormsSettingsPanel
+            v-else-if="activeTab === 'lead_forms' && showLeadFormsTab"
+            :lead-forms="localLeadForms"
+            :eligible-owners="props.eligibleLeadFormOwners"
+            :custom-field-definitions="localFields"
+            :can-manage="props.canManageLeadForms"
+            @update:lead-forms="localLeadForms = $event"
+        />
 
         <!-- Pipeline Modal -->
         <Dialog
