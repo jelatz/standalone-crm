@@ -133,6 +133,32 @@ function getAriaSort(canSort: boolean, sorted: false | 'asc' | 'desc'): 'ascendi
     }
     return 'none';
 }
+
+function handleRowClick(event: MouseEvent, row: TData): void {
+    if (!props.clickableRows) {
+        return;
+    }
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+    }
+    const targetEl =
+        event.target instanceof Element
+            ? event.target
+            : event.target instanceof Node
+              ? event.target.parentElement
+              : null;
+    if (
+        targetEl &&
+        targetEl.closest('a, button, input, select, textarea, label, [role="button"], [role="link"]')
+    ) {
+        return;
+    }
+    const selection = typeof window !== 'undefined' ? window.getSelection?.() : null;
+    if (selection && selection.type === 'Range' && selection.toString().trim().length > 0) {
+        return;
+    }
+    emit('rowClick', row);
+}
 </script>
 
 <template>
@@ -284,7 +310,7 @@ function getAriaSort(canSort: boolean, sorted: false | 'asc' | 'desc'): 'ascendi
                             'h-8 transition-colors duration-150 hover:bg-subtle/60',
                             props.clickableRows ? 'cursor-pointer' : '',
                         ]"
-                        @click="props.clickableRows ? emit('rowClick', row.original) : undefined"
+                        @click="handleRowClick($event, row.original)"
                     >
                         <td
                             v-for="cell in row.getAllCells()"

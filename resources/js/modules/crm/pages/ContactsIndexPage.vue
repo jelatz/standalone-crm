@@ -122,6 +122,10 @@ function handleSortingChange(next: SortingState): void {
     });
 }
 
+function handleContactRowClick(row: ContactRow): void {
+    router.visit(`/app/crm/contacts/${row.id}`);
+}
+
 const hasActiveFilters = computed(
     () =>
         Boolean(searchDraft.value.trim()) ||
@@ -355,10 +359,12 @@ const paginationSummary = computed(() => {
             :manual-sorting="true"
             :sorting="tableSorting"
             :row-key="(row) => row.id"
+            :clickable-rows="true"
             empty-title="No matching contacts"
             empty-description="No visible contacts match your search, company, or custom field filters."
             test-id="contacts-data-table"
             @update:sorting="handleSortingChange"
+            @row-click="handleContactRowClick"
         >
             <template #toolbar>
                 <form

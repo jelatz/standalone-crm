@@ -179,6 +179,10 @@ function handleSortingChange(next: SortingState): void {
     });
 }
 
+function handleLeadRowClick(row: LeadRow): void {
+    router.visit(`/app/crm/leads/${row.id}`);
+}
+
 const hasActiveFilters = computed(
     () =>
         Boolean(searchDraft.value.trim()) ||
@@ -482,10 +486,12 @@ const paginationSummary = computed(() => {
             :manual-sorting="true"
             :sorting="tableSorting"
             :row-key="(row) => row.id"
+            :clickable-rows="true"
             empty-title="No matching leads"
             empty-description="No visible leads match your current status, source, or custom field filters."
             test-id="leads-data-table"
             @update:sorting="handleSortingChange"
+            @row-click="handleLeadRowClick"
         >
             <template #toolbar>
                 <form

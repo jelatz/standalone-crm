@@ -460,6 +460,40 @@ function onCardDrop(column: ColumnData, targetCard: DealCard, targetIndex: numbe
     });
 }
 
+function handleCardClick(event: MouseEvent, deal: DealCard): void {
+    if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        draggedDealId.value !== null
+    ) {
+        return;
+    }
+
+    const targetEl =
+        event.target instanceof Element
+            ? event.target
+            : event.target instanceof Node
+              ? event.target.parentElement
+              : null;
+    if (
+        targetEl &&
+        targetEl.closest('a, button, input, select, textarea, label, [role="button"], [role="link"]')
+    ) {
+        return;
+    }
+
+    const selection = typeof window !== 'undefined' ? window.getSelection?.() : null;
+    if (selection && selection.type === 'Range' && selection.toString().trim().length > 0) {
+        return;
+    }
+
+    router.visit(`/app/crm/deals/${deal.id}`);
+}
+
 function refreshBoardFromServer(): void {
     refreshingBoard.value = true;
     router.reload({
@@ -668,10 +702,11 @@ onUnmounted(() => {
                             :data-testid="`kanban-card-${deal.id}`"
                             :draggable="props.canMoveDeals"
                             :class="[
-                                'rounded-[6px] border border-default bg-surface p-2.5 space-y-2 transition-colors duration-150',
+                                'cursor-pointer rounded-[6px] border border-default bg-surface p-2.5 space-y-2 transition-colors duration-150',
                                 movingDealId === deal.id ? 'opacity-60' : 'hover:border-secondary/45',
                                 draggedDealId === deal.id ? 'opacity-40' : '',
                             ]"
+                            @click="handleCardClick($event, deal)"
                             @dragstart="onDragStart(deal, $event)"
                             @dragend="onDragEnd"
                             @dragover.prevent

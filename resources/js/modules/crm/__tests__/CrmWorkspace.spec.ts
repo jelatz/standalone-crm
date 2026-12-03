@@ -81,8 +81,10 @@ import ActivityTimeline from '@/modules/crm/components/ActivityTimeline.vue';
 import CustomFieldsForm from '@/modules/crm/components/CustomFieldsForm.vue';
 import DealKanbanBoard from '@/modules/crm/components/DealKanbanBoard.vue';
 import RichJsonRenderer from '@/modules/crm/components/RichJsonRenderer.vue';
+import CompaniesIndexPage from '@/modules/crm/pages/CompaniesIndexPage.vue';
 import CompanyDetailPage from '@/modules/crm/pages/CompanyDetailPage.vue';
 import ContactDetailPage from '@/modules/crm/pages/ContactDetailPage.vue';
+import ContactsIndexPage from '@/modules/crm/pages/ContactsIndexPage.vue';
 import DealDetailPage from '@/modules/crm/pages/DealDetailPage.vue';
 import DealsIndexPage from '@/modules/crm/pages/DealsIndexPage.vue';
 import LeadDetailPage from '@/modules/crm/pages/LeadDetailPage.vue';
@@ -1917,6 +1919,428 @@ describe('CRM Workspace Components & Interactions', () => {
             expect(mockRouterReload).toHaveBeenCalledWith({ only: ['leads', 'statusCounts'] });
         } finally {
             crmHttpClient.defaults.adapter = originalAdapter;
+        }
+    });
+
+    it('navigates to lead detail when clicking a lead row cell while ignoring links, modifier clicks, and text selection', async () => {
+        const leadItem: App.Modules.Crm.Leads.Data.LeadListItemData = {
+            id: 'lead-1',
+            owner_id: 'usr-200',
+            owner_name: 'Devon Alvarez',
+            first_name: 'Elena',
+            last_name: 'Vance',
+            full_name: 'Elena Vance',
+            email: 'elena@northstar.io',
+            phone: '+1-415-555-0142',
+            job_title: 'VP Operations',
+            company_name: 'Northstar Robotics',
+            website: 'https://northstar.io',
+            status: 'qualified',
+            source: 'referral',
+            estimated_value_cents: 5000000,
+            currency: 'USD',
+            converted_at: null,
+            converted_company_id: null,
+            converted_contact_id: null,
+            converted_deal_id: null,
+            custom_fields: {},
+            created_at: '2026-11-20T10:00:00Z',
+            updated_at: '2026-11-25T10:00:00Z',
+        };
+
+        const wrapper = mount(LeadsIndexPage, {
+            attachTo: document.body,
+            props: {
+                leads: {
+                    data: [leadItem],
+                    current_page: 1,
+                    last_page: 1,
+                    per_page: 25,
+                    total: 1,
+                },
+                statusCounts: {
+                    all: 1,
+                    new: 0,
+                    contacted: 0,
+                    working: 0,
+                    qualified: 1,
+                    unqualified: 0,
+                    converted: 0,
+                },
+                filters: {
+                    search: null,
+                    status: null,
+                    source: null,
+                    owner_id: null,
+                    custom_fields: {},
+                    sort_by: null,
+                    sort_dir: null,
+                    page: 1,
+                    per_page: 25,
+                },
+                filterDefinitions: [],
+                customFieldDefinitions: [],
+                assignableUsers: [],
+                statuses: ['new', 'contacted', 'working', 'qualified', 'unqualified', 'converted'],
+                sources: ['inbound_web', 'referral'],
+                can: {
+                    create: true,
+                    convert: true,
+                },
+            },
+        });
+        mountedWrappers.push(wrapper);
+        await nextTick();
+
+        mockRouterVisit.mockClear();
+
+        const table = wrapper.get('[data-testid="leads-data-table"]');
+        const row = table.get('tbody tr');
+        const cells = row.findAll('td');
+        const companyCell = cells[1];
+        const leadLink = row.get('a[href="/app/crm/leads/lead-1"]');
+
+        // 1. Clicking a non-link cell navigates to the lead detail page
+        await companyCell.trigger('click');
+        expect(mockRouterVisit).toHaveBeenCalledTimes(1);
+        expect(mockRouterVisit).toHaveBeenCalledWith('/app/crm/leads/lead-1');
+
+        mockRouterVisit.mockClear();
+
+        // 2. Clicking the lead name anchor link directly does not trigger duplicate rowClick navigation
+        await leadLink.trigger('click');
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 3. Modifier click (Cmd/Meta) does not trigger rowClick navigation
+        await companyCell.trigger('click', { metaKey: true });
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 4. Active non-empty Range text selection does not trigger rowClick navigation
+        const getSelectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+            type: 'Range',
+            toString: () => 'elena@northstar.io',
+        } as unknown as Selection);
+        try {
+            await companyCell.trigger('click');
+            expect(mockRouterVisit).not.toHaveBeenCalled();
+        } finally {
+            getSelectionSpy.mockRestore();
+        }
+    });
+
+    it('navigates to contact detail when clicking a contact row cell while ignoring links, modifier clicks, and text selection', async () => {
+        const contactItem: App.Modules.Crm.Contacts.Data.ContactListItemData = {
+            id: 'contact-1',
+            company_id: 'comp-1',
+            company_name: 'Northstar Robotics',
+            owner_id: 'usr-200',
+            owner_name: 'Devon Alvarez',
+            first_name: 'Elena',
+            last_name: 'Vance',
+            full_name: 'Elena Vance',
+            primary_email: 'elena@northstar.io',
+            secondary_emails: [],
+            phones: [],
+            job_title: 'VP Operations',
+            is_primary_contact: true,
+            custom_fields: {},
+            created_at: '2026-11-20T10:00:00Z',
+            updated_at: '2026-11-25T10:00:00Z',
+        };
+
+        const wrapper = mount(ContactsIndexPage, {
+            attachTo: document.body,
+            props: {
+                contacts: {
+                    data: [contactItem],
+                    current_page: 1,
+                    last_page: 1,
+                    per_page: 25,
+                    total: 1,
+                },
+                filters: {
+                    search: null,
+                    company_id: null,
+                    owner_id: null,
+                    custom_fields: {},
+                    sort_by: null,
+                    sort_dir: null,
+                    page: 1,
+                    per_page: 25,
+                },
+                filterDefinitions: [],
+                customFieldDefinitions: [],
+                assignableUsers: [],
+                companies: [],
+                can: {
+                    create: true,
+                },
+            },
+        });
+        mountedWrappers.push(wrapper);
+        await nextTick();
+
+        mockRouterVisit.mockClear();
+
+        const table = wrapper.get('[data-testid="contacts-data-table"]');
+        const row = table.get('tbody tr');
+        const cells = row.findAll('td');
+        const emailCell = cells[1];
+        const contactLink = row.get('a[href="/app/crm/contacts/contact-1"]');
+        const companyLink = row.get('a[href="/app/crm/companies/comp-1"]');
+
+        // 1. Clicking a non-link cell navigates to the contact detail page
+        await emailCell.trigger('click');
+        expect(mockRouterVisit).toHaveBeenCalledTimes(1);
+        expect(mockRouterVisit).toHaveBeenCalledWith('/app/crm/contacts/contact-1');
+
+        mockRouterVisit.mockClear();
+
+        // 2. Clicking the contact name anchor link directly does not trigger duplicate rowClick navigation
+        await contactLink.trigger('click');
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 3. Clicking the company anchor link directly does not trigger rowClick navigation
+        await companyLink.trigger('click');
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 4. Modifier click (Cmd/Meta) does not trigger rowClick navigation
+        await emailCell.trigger('click', { metaKey: true });
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 5. Active non-empty Range text selection does not trigger rowClick navigation
+        const getSelectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+            type: 'Range',
+            toString: () => 'elena@northstar.io',
+        } as unknown as Selection);
+        try {
+            await emailCell.trigger('click');
+            expect(mockRouterVisit).not.toHaveBeenCalled();
+        } finally {
+            getSelectionSpy.mockRestore();
+        }
+    });
+
+    it('navigates to company detail when clicking a company row cell while ignoring links, modifier clicks, and text selection', async () => {
+        const companyItem: App.Modules.Crm.Companies.Data.CompanyListItemData = {
+            id: 'comp-1',
+            name: 'Northstar Robotics',
+            domain: 'northstar.io',
+            lifecycle_stage: 'prospect',
+            industry: 'Robotics',
+            employee_range: '50-200',
+            annual_revenue_cents: 120000000,
+            owner_id: 'usr-200',
+            owner_name: 'Devon Alvarez',
+            account_manager_id: null,
+            account_manager_name: null,
+            contacts_count: 2,
+            deals_count: 1,
+            custom_fields: {},
+            created_at: '2026-11-20T10:00:00Z',
+            updated_at: '2026-11-25T10:00:00Z',
+        };
+
+        const wrapper = mount(CompaniesIndexPage, {
+            attachTo: document.body,
+            props: {
+                companies: {
+                    data: [companyItem],
+                    current_page: 1,
+                    last_page: 1,
+                    per_page: 25,
+                    total: 1,
+                },
+                filters: {
+                    search: null,
+                    lifecycle_stage: null,
+                    owner_id: null,
+                    custom_fields: {},
+                    sort_by: null,
+                    sort_dir: null,
+                    page: 1,
+                    per_page: 25,
+                },
+                filterDefinitions: [],
+                customFieldDefinitions: [],
+                assignableUsers: [],
+                lifecycleStages: ['prospect', 'active_client', 'partner', 'churned'],
+                can: {
+                    create: true,
+                },
+            },
+        });
+        mountedWrappers.push(wrapper);
+        await nextTick();
+
+        mockRouterVisit.mockClear();
+
+        const table = wrapper.get('[data-testid="companies-data-table"]');
+        const row = table.get('tbody tr');
+        const cells = row.findAll('td');
+        const industryCell = cells[2];
+        const companyLink = row.get('a[href="/app/crm/companies/comp-1"]');
+
+        // 1. Clicking a non-link cell navigates to the company detail page
+        await industryCell.trigger('click');
+        expect(mockRouterVisit).toHaveBeenCalledTimes(1);
+        expect(mockRouterVisit).toHaveBeenCalledWith('/app/crm/companies/comp-1');
+
+        mockRouterVisit.mockClear();
+
+        // 2. Clicking the company name anchor link directly does not trigger duplicate rowClick navigation
+        await companyLink.trigger('click');
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 3. Modifier click (Cmd/Meta) does not trigger rowClick navigation
+        await industryCell.trigger('click', { metaKey: true });
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 4. Active non-empty Range text selection does not trigger rowClick navigation
+        const getSelectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+            type: 'Range',
+            toString: () => 'Robotics',
+        } as unknown as Selection);
+        try {
+            await industryCell.trigger('click');
+            expect(mockRouterVisit).not.toHaveBeenCalled();
+        } finally {
+            getSelectionSpy.mockRestore();
+        }
+    });
+
+    it('navigates to deal detail when clicking a deal table row cell while ignoring links, modifier clicks, and text selection', async () => {
+        const board = makeBoard();
+        const dealItem = board.columns[0].deals[0];
+
+        const wrapper = mount(DealsIndexPage, {
+            attachTo: document.body,
+            props: {
+                view: 'table',
+                board: null,
+                tableDeals: {
+                    data: [dealItem],
+                    current_page: 1,
+                    last_page: 1,
+                    per_page: 25,
+                    total: 1,
+                },
+                filters: {
+                    view: 'table',
+                    pipeline_id: board.pipeline.id,
+                    stage_id: null,
+                    owner_id: null,
+                    company_id: null,
+                    search: null,
+                    custom_fields: null,
+                    sort_by: null,
+                    sort_dir: null,
+                    page: 1,
+                    per_page: 25,
+                },
+                pipelines: [board.pipeline],
+                filterDefinitions: [],
+                customFieldDefinitions: [],
+                assignableUsers: [],
+                companies: [],
+                contacts: [],
+                can: {
+                    create: true,
+                },
+            },
+        });
+        mountedWrappers.push(wrapper);
+        await nextTick();
+
+        mockRouterVisit.mockClear();
+
+        const table = wrapper.get('[data-testid="deals-data-table"]');
+        const row = table.get('tbody tr');
+        const cells = row.findAll('td');
+        const stageCell = cells[1];
+        const dealLink = row.get(`a[href="/app/crm/deals/${dealItem.id}"]`);
+
+        // 1. Clicking a non-link cell navigates to the deal detail page
+        await stageCell.trigger('click');
+        expect(mockRouterVisit).toHaveBeenCalledTimes(1);
+        expect(mockRouterVisit).toHaveBeenCalledWith(`/app/crm/deals/${dealItem.id}`);
+
+        mockRouterVisit.mockClear();
+
+        // 2. Clicking the deal title anchor link directly does not trigger duplicate rowClick navigation
+        await dealLink.trigger('click');
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 3. Modifier click (Cmd/Meta) does not trigger rowClick navigation
+        await stageCell.trigger('click', { metaKey: true });
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 4. Active non-empty Range text selection does not trigger rowClick navigation
+        const getSelectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+            type: 'Range',
+            toString: () => 'Qualification',
+        } as unknown as Selection);
+        try {
+            await stageCell.trigger('click');
+            expect(mockRouterVisit).not.toHaveBeenCalled();
+        } finally {
+            getSelectionSpy.mockRestore();
+        }
+    });
+
+    it('navigates to deal detail when clicking a kanban deal card while ignoring links, stage select, modifier clicks, and text selection', async () => {
+        const board = makeBoard();
+        const dealItem = board.columns[0].deals[0];
+
+        const wrapper = mount(DealKanbanBoard, {
+            attachTo: document.body,
+            props: {
+                board,
+                customFieldDefinitions: [],
+                assignableUsers: [],
+                contacts: [],
+                canMoveDeals: true,
+                canOverrideGates: false,
+            },
+        });
+        mountedWrappers.push(wrapper);
+        await nextTick();
+
+        mockRouterVisit.mockClear();
+
+        const card = wrapper.get(`[data-testid="kanban-card-${dealItem.id}"]`);
+        expect(card.classes()).toContain('cursor-pointer');
+
+        const companyText = card.get('p');
+        const dealLink = card.get(`a[href="/app/crm/deals/${dealItem.id}"]`);
+        const stageSelect = card.get(`[data-testid="kanban-stage-select-${dealItem.id}"]`);
+
+        // 1. Clicking a non-interactive element inside the card navigates to the deal detail page
+        await companyText.trigger('click');
+        expect(mockRouterVisit).toHaveBeenCalledTimes(1);
+        expect(mockRouterVisit).toHaveBeenCalledWith(`/app/crm/deals/${dealItem.id}`);
+
+        mockRouterVisit.mockClear();
+
+        // 2. Clicking the deal title link or stage select does not trigger card click navigation
+        await dealLink.trigger('click');
+        await stageSelect.trigger('click');
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 3. Modifier click (Cmd/Meta) does not trigger card click navigation
+        await companyText.trigger('click', { metaKey: true });
+        expect(mockRouterVisit).not.toHaveBeenCalled();
+
+        // 4. Active non-empty Range text selection does not trigger card click navigation
+        const getSelectionSpy = vi.spyOn(window, 'getSelection').mockReturnValue({
+            type: 'Range',
+            toString: () => 'Northstar',
+        } as unknown as Selection);
+        try {
+            await companyText.trigger('click');
+            expect(mockRouterVisit).not.toHaveBeenCalled();
+        } finally {
+            getSelectionSpy.mockRestore();
         }
     });
 });

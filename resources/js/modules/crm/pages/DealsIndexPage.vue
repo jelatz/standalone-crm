@@ -211,6 +211,10 @@ function handleSortingChange(next: SortingState): void {
     });
 }
 
+function handleDealRowClick(row: DealRow): void {
+    router.visit(`/app/crm/deals/${row.id}`);
+}
+
 const hasActiveFilters = computed(
     () =>
         Boolean(searchDraft.value.trim()) ||
@@ -657,10 +661,12 @@ async function handleCreateSubmit(): Promise<void> {
             :manual-sorting="true"
             :sorting="tableSorting"
             :row-key="(row) => row.id"
+            :clickable-rows="true"
             empty-title="No matching deals"
             empty-description="Adjust your pipeline or filter criteria to inspect open, won, or lost deals."
             test-id="deals-data-table"
             @update:sorting="handleSortingChange"
+            @row-click="handleDealRowClick"
         >
             <template #footer>
                 <div class="flex items-center justify-between gap-2 text-[12px]">

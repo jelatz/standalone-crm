@@ -138,6 +138,10 @@ function handleSortingChange(next: SortingState): void {
     });
 }
 
+function handleCompanyRowClick(row: CompanyRow): void {
+    router.visit(`/app/crm/companies/${row.id}`);
+}
+
 const hasActiveFilters = computed(
     () =>
         Boolean(searchDraft.value.trim()) ||
@@ -353,10 +357,12 @@ const paginationSummary = computed(() => {
             :manual-sorting="true"
             :sorting="tableSorting"
             :row-key="(row) => row.id"
+            :clickable-rows="true"
             empty-title="No matching companies"
             empty-description="No visible companies match your current search or custom field filters."
             test-id="companies-data-table"
             @update:sorting="handleSortingChange"
+            @row-click="handleCompanyRowClick"
         >
             <template #toolbar>
                 <form
