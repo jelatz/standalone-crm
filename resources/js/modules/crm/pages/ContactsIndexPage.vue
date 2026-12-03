@@ -42,14 +42,23 @@ const searchInputId = `contacts-search-${instanceId}`;
 const companySelectId = `contacts-company-${instanceId}`;
 const ownerSelectId = `contacts-owner-${instanceId}`;
 
+function buildCustomFilterDraft(
+    source: Record<string, unknown> | null | undefined,
+): Record<string, string> {
+    const draft: Record<string, string> = {};
+    for (const def of props.filterDefinitions) {
+        const raw = source?.[def.key];
+        draft[def.key] = raw == null ? '' : String(raw);
+    }
+    return draft;
+}
+
 const searchDraft = ref<string>(props.filters.search ?? '');
 const companyDraft = ref<string>(props.filters.company_id ?? '');
 const ownerDraft = ref<string>(props.filters.owner_id ?? '');
-const customFilterDraft = ref<Record<string, string>>({
-    ...(Object.fromEntries(
-        Object.entries(props.filters.custom_fields ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)]),
-    )),
-});
+const customFilterDraft = ref<Record<string, string>>(
+    buildCustomFilterDraft(props.filters.custom_fields),
+);
 const navigating = ref<boolean>(false);
 
 const serverSortFields = new Set(['full_name', 'first_name', 'last_name', 'primary_email', 'updated_at', 'created_at']);
@@ -98,7 +107,7 @@ function resetFilters(): void {
     searchDraft.value = '';
     companyDraft.value = '';
     ownerDraft.value = '';
-    customFilterDraft.value = {};
+    customFilterDraft.value = buildCustomFilterDraft(null);
     applyFilters({
         search: undefined,
         company_id: undefined,

@@ -38,14 +38,23 @@ const searchInputId = `companies-search-${instanceId}`;
 const stageSelectId = `companies-stage-${instanceId}`;
 const ownerSelectId = `companies-owner-${instanceId}`;
 
+function buildCustomFilterDraft(
+    source: Record<string, unknown> | null | undefined,
+): Record<string, string> {
+    const draft: Record<string, string> = {};
+    for (const def of props.filterDefinitions) {
+        const raw = source?.[def.key];
+        draft[def.key] = raw == null ? '' : String(raw);
+    }
+    return draft;
+}
+
 const searchDraft = ref<string>(props.filters.search ?? '');
 const stageDraft = ref<string>(props.filters.lifecycle_stage ?? '');
 const ownerDraft = ref<string>(props.filters.owner_id ?? '');
-const customFilterDraft = ref<Record<string, string>>({
-    ...(Object.fromEntries(
-        Object.entries(props.filters.custom_fields ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)]),
-    )),
-});
+const customFilterDraft = ref<Record<string, string>>(
+    buildCustomFilterDraft(props.filters.custom_fields),
+);
 const navigating = ref<boolean>(false);
 
 const serverSortFields = new Set(['name', 'lifecycle_stage', 'annual_revenue_cents', 'updated_at', 'created_at']);
@@ -114,7 +123,7 @@ function resetFilters(): void {
     searchDraft.value = '';
     stageDraft.value = '';
     ownerDraft.value = '';
-    customFilterDraft.value = {};
+    customFilterDraft.value = buildCustomFilterDraft(null);
     applyFilters({
         search: undefined,
         lifecycle_stage: undefined,

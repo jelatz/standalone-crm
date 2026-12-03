@@ -78,6 +78,17 @@ const ownerSelectId = `deals-owner-${instanceId}`;
 const companySelectId = `deals-company-${instanceId}`;
 const stageSelectId = `deals-stage-${instanceId}`;
 
+function buildCustomFilterDraft(
+    source: Record<string, unknown> | null | undefined,
+): Record<string, string> {
+    const draft: Record<string, string> = {};
+    for (const def of props.filterDefinitions) {
+        const raw = source?.[def.key];
+        draft[def.key] = raw == null ? '' : String(raw);
+    }
+    return draft;
+}
+
 const selectedPipelineId = ref<string>(
     props.filters.pipeline_id ?? props.board?.pipeline.id ?? props.pipelines[0]?.id ?? '',
 );
@@ -85,11 +96,9 @@ const searchDraft = ref<string>(props.filters.search ?? '');
 const ownerDraft = ref<string>(props.filters.owner_id ?? '');
 const companyDraft = ref<string>(props.filters.company_id ?? '');
 const stageDraft = ref<string>(props.filters.stage_id ?? '');
-const customFilterDraft = ref<Record<string, string>>({
-    ...Object.fromEntries(
-        Object.entries(props.filters.custom_fields ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)]),
-    ),
-});
+const customFilterDraft = ref<Record<string, string>>(
+    buildCustomFilterDraft(props.filters.custom_fields),
+);
 const navigating = ref<boolean>(false);
 
 watch(
@@ -101,6 +110,7 @@ watch(
         ownerDraft.value = next.owner_id ?? '';
         companyDraft.value = next.company_id ?? '';
         stageDraft.value = next.stage_id ?? '';
+        customFilterDraft.value = buildCustomFilterDraft(next.custom_fields);
     },
 );
 
@@ -187,7 +197,7 @@ function resetFilters(): void {
     ownerDraft.value = '';
     companyDraft.value = '';
     stageDraft.value = '';
-    customFilterDraft.value = {};
+    customFilterDraft.value = buildCustomFilterDraft(null);
     applyFilters({
         search: undefined,
         owner_id: undefined,

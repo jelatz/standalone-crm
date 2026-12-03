@@ -2343,4 +2343,59 @@ describe('CRM Workspace Components & Interactions', () => {
             getSelectionSpy.mockRestore();
         }
     });
+
+    it('defaults unselected custom-field select filters to empty string so the placeholder option displays', async () => {
+        const wrapper = mount(CompaniesIndexPage, {
+            attachTo: document.body,
+            props: {
+                companies: {
+                    data: [],
+                    current_page: 1,
+                    last_page: 1,
+                    per_page: 25,
+                    total: 0,
+                },
+                filters: {
+                    search: null,
+                    lifecycle_stage: null,
+                    owner_id: null,
+                    custom_fields: {},
+                    sort_by: null,
+                    sort_dir: null,
+                    page: 1,
+                    per_page: 25,
+                },
+                filterDefinitions: [
+                    {
+                        id: 'cf-tier',
+                        entity_type: 'company',
+                        pipeline_id: null,
+                        key: 'tier',
+                        label: 'Account Tier',
+                        field_type: 'select',
+                        options: [
+                            { value: 'enterprise', label: 'Enterprise' },
+                            { value: 'mid_market', label: 'Mid Market' },
+                        ],
+                        validation_rules: {},
+                        is_filterable: true,
+                        is_active: true,
+                        sort_order: 1,
+                    },
+                ],
+                customFieldDefinitions: [],
+                assignableUsers: [],
+                lifecycleStages: ['prospect', 'active_client', 'partner', 'churned'],
+                can: {
+                    create: true,
+                },
+            },
+        });
+        mountedWrappers.push(wrapper);
+        await nextTick();
+
+        const select = wrapper.get('#cf-filter-tier').element as HTMLSelectElement;
+        expect(select.value).toBe('');
+        expect(select.selectedOptions[0]?.textContent?.trim()).toBe('Account Tier: Any');
+    });
 });

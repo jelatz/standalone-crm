@@ -42,15 +42,24 @@ const searchInputId = `leads-search-${instanceId}`;
 const sourceSelectId = `leads-source-${instanceId}`;
 const ownerSelectId = `leads-owner-${instanceId}`;
 
+function buildCustomFilterDraft(
+    source: Record<string, unknown> | null | undefined,
+): Record<string, string> {
+    const draft: Record<string, string> = {};
+    for (const def of props.filterDefinitions) {
+        const raw = source?.[def.key];
+        draft[def.key] = raw == null ? '' : String(raw);
+    }
+    return draft;
+}
+
 const searchDraft = ref<string>(props.filters.search ?? '');
 const statusDraft = ref<string>(props.filters.status ?? '');
 const sourceDraft = ref<string>(props.filters.source ?? '');
 const ownerDraft = ref<string>(props.filters.owner_id ?? '');
-const customFilterDraft = ref<Record<string, string>>({
-    ...Object.fromEntries(
-        Object.entries(props.filters.custom_fields ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)]),
-    ),
-});
+const customFilterDraft = ref<Record<string, string>>(
+    buildCustomFilterDraft(props.filters.custom_fields),
+);
 const navigating = ref<boolean>(false);
 
 watch(
@@ -60,9 +69,7 @@ watch(
         statusDraft.value = next.status ?? '';
         sourceDraft.value = next.source ?? '';
         ownerDraft.value = next.owner_id ?? '';
-        customFilterDraft.value = Object.fromEntries(
-            Object.entries(next.custom_fields ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)]),
-        );
+        customFilterDraft.value = buildCustomFilterDraft(next.custom_fields);
     },
 );
 
@@ -154,7 +161,7 @@ function resetFilters(): void {
     statusDraft.value = '';
     sourceDraft.value = '';
     ownerDraft.value = '';
-    customFilterDraft.value = {};
+    customFilterDraft.value = buildCustomFilterDraft(null);
     applyFilters({
         search: undefined,
         status: undefined,
@@ -200,7 +207,7 @@ const columns = [
         header: 'Lead',
         cell: (info) => {
             const row = info.row.original;
-            return h('div', { class: 'min-w-0 max-w-[220px]' }, [
+            return h('div', { class: 'min-w-0 max-w-[165px]' }, [
                 h(
                     Link,
                     {
@@ -220,7 +227,7 @@ const columns = [
         header: 'Prospect Company',
         cell: (info) => {
             const row = info.row.original;
-            return h('div', { class: 'min-w-0 max-w-[190px]' }, [
+            return h('div', { class: 'min-w-0 max-w-[155px]' }, [
                 h('span', { class: 'block truncate text-[12px] text-primary' }, row.company_name || '—'),
                 row.website
                     ? h('span', { class: 'block truncate font-mono text-[11px] text-muted' }, row.website)
@@ -237,7 +244,7 @@ const columns = [
             if (!row.email && !row.phone) {
                 return h('span', { class: 'text-[12px] text-muted' }, '—');
             }
-            return h('div', { class: 'min-w-0 max-w-[220px]' }, [
+            return h('div', { class: 'min-w-0 max-w-[180px]' }, [
                 row.email
                     ? h('span', { class: 'block truncate font-mono text-[12px] text-primary' }, row.email)
                     : null,
@@ -281,7 +288,7 @@ const columns = [
         header: 'Owner',
         enableSorting: false,
         cell: (info) =>
-            h('span', { class: 'block max-w-[140px] truncate text-[12px] text-secondary' }, info.getValue() || '—'),
+            h('span', { class: 'block max-w-[110px] truncate text-[12px] text-secondary' }, info.getValue() || '—'),
     }),
     columnHelper.accessor('updated_at', {
         id: 'updated_at',
